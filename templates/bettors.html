@@ -6,11 +6,27 @@
 
 <div class="panel">
   <table>
-    <tr><th>Name</th><th>Short Code</th></tr>
+    <tr><th>Name</th><th>Short Code</th><th>Scoring</th></tr>
     {% for b in bettors %}
-    <tr><td>{{ b.name }}</td><td>{{ b.short_code }}</td></tr>
+    <tr>
+      <td>{{ b.name }}</td>
+      <td>{{ b.short_code }}</td>
+      <td>
+        <form method="post" action="{{ url_for('bettor_scoring', bettor_id=b.id) }}" style="margin:0">
+          {% if b.include_in_scoring %}
+          Counts
+          {% else %}
+          <span class="tag">Ghost</span>
+          {% endif %}
+          <button type="submit" class="secondary" style="margin:0 0 0 8px; padding:4px 10px; font-size:13px">
+            {{ 'Make ghost' if b.include_in_scoring else 'Count in scoring' }}
+          </button>
+        </form>
+      </td>
+    </tr>
     {% endfor %}
   </table>
+  <p style="color: var(--muted); font-size: 13px; margin-bottom:0">Ghost bettors can still be picked on any leg, but they're left out of the scoreboard, player leaderboard, and prop category stats on the dashboard.</p>
 </div>
 
 <h2>Add a bettor</h2>
@@ -19,6 +35,10 @@
   <input name="name" required placeholder="e.g. Dave">
   <label>Short Code</label>
   <input name="short_code" required placeholder="e.g. DAVE">
+  <div class="checkbox-row">
+    <input type="checkbox" id="include-in-scoring" name="include_in_scoring" checked>
+    <label for="include-in-scoring" style="margin:0">Counts toward the scoring dashboard (uncheck for a ghost)</label>
+  </div>
   <button type="submit">Add Bettor</button>
 </form>
 

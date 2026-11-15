@@ -11,6 +11,12 @@ class Bettor(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), unique=True, nullable=False)
     short_code = db.Column(db.String(20), unique=True, nullable=False)
+    # "Ghost" bettors take part in group decisions and can own legs, but
+    # stay out of the group scoreboard/leaderboards -- they aren't a real
+    # competitor in the group-parlay picking contest.
+    include_in_scoring = db.Column(
+        db.Boolean, nullable=False, default=True, server_default=db.true()
+    )
 
     def __repr__(self):
         return f"<Bettor {self.short_code}>"

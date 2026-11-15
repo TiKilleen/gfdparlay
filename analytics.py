@@ -34,7 +34,12 @@ def player_leaderboard(is_group_bet, sport=None):
         db.session.query(Player.display_name, wins, losses, pushes)
         .join(Leg, Leg.player_id == Player.id)
         .join(Bet, Bet.id == Leg.bet_id)
-        .filter(Bet.is_group_bet == is_group_bet, Leg.result != "pending")
+        .join(Bettor, Bettor.id == Leg.bettor_id)
+        .filter(
+            Bet.is_group_bet == is_group_bet,
+            Leg.result != "pending",
+            Bettor.include_in_scoring.is_(True),
+        )
     )
     if sport:
         query = query.filter(Bet.sport == sport)
@@ -54,7 +59,12 @@ def category_breakdown(is_group_bet, sport=None):
         db.session.query(PropCategory.name, wins, losses)
         .join(Leg, Leg.prop_category_id == PropCategory.id)
         .join(Bet, Bet.id == Leg.bet_id)
-        .filter(Bet.is_group_bet == is_group_bet, Leg.result != "pending")
+        .join(Bettor, Bettor.id == Leg.bettor_id)
+        .filter(
+            Bet.is_group_bet == is_group_bet,
+            Leg.result != "pending",
+            Bettor.include_in_scoring.is_(True),
+        )
     )
     if sport:
         query = query.filter(Bet.sport == sport)
@@ -68,12 +78,17 @@ def category_breakdown(is_group_bet, sport=None):
 
 def bettor_scoreboard(is_group_bet, sport=None, bet_type_id=None):
     """Win/loss record, win%, current streak, and average odds per bettor,
-    scoped to group-parlay legs only. Streak is computed in Python (over
+    scoped to group-parlay legs only and to bettors who count toward
+    scoring (ghost bettors are left out). Streak is computed in Python (over
     chronologically-ordered results) rather than SQL -- there are only a
     handful of bettors, and a portable streak query is far more code than
     the loop below.
     """
-    bettors = Bettor.query.order_by(Bettor.name).all()
+    bettors = (
+        Bettor.query.filter(Bettor.include_in_scoring.is_(True))
+        .order_by(Bettor.name)
+        .all()
+    )
     scoreboard = []
     for bettor in bettors:
         query = (

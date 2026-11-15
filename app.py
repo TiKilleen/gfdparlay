@@ -383,12 +383,25 @@ def register_routes(app):
             name = request.form.get("name", "").strip()
             short_code = request.form.get("short_code", "").strip().upper()
             if name and short_code:
-                db.session.add(Bettor(name=name, short_code=short_code))
+                db.session.add(
+                    Bettor(
+                        name=name,
+                        short_code=short_code,
+                        include_in_scoring="include_in_scoring" in request.form,
+                    )
+                )
                 db.session.commit()
             return redirect(url_for("bettors_page"))
         return render_template(
             "bettors.html", bettors=Bettor.query.order_by(Bettor.name).all()
         )
+
+    @app.post("/bettors/<int:bettor_id>/scoring")
+    def bettor_scoring(bettor_id):
+        bettor = Bettor.query.get_or_404(bettor_id)
+        bettor.include_in_scoring = not bettor.include_in_scoring
+        db.session.commit()
+        return redirect(url_for("bettors_page"))
 
     @app.route("/bet-types", methods=["GET", "POST"])
     def bet_types_page():
