@@ -4,3 +4,5 @@ Flask-Migrate==4.0.7
 psycopg2-binary==2.9.12
 gunicorn==22.0.0
 requests==2.32.3
+SQLAlchemy==2.0.52
+alembic==1.19.2

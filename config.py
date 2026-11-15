@@ -7,12 +7,13 @@ from datetime import timedelta
 _default_db = "sqlite:///" + os.path.join(os.path.dirname(__file__), "dev.db")
 SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", _default_db)
 
-# Render's managed Postgres hands out "postgres://" URLs, but SQLAlchemy's
-# psycopg2 dialect requires "postgresql://".
-if SQLALCHEMY_DATABASE_URI.startswith("postgres://"):
-    SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace(
-        "postgres://", "postgresql://", 1
-    )
+# Render hands out bare "postgres://" URLs. Name the psycopg2 driver
+# explicitly: SQLAlchemy 2.1 changed the default for "postgresql://" to
+# psycopg3, which isn't installed here, and that broke a deploy.
+for _prefix in ("postgres://", "postgresql://"):
+    if SQLALCHEMY_DATABASE_URI.startswith(_prefix):
+        SQLALCHEMY_DATABASE_URI = "postgresql+psycopg2://" + SQLALCHEMY_DATABASE_URI[len(_prefix):]
+        break
 
 SQLALCHEMY_TRACK_MODIFICATIONS = False
 
