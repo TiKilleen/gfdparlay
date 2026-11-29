@@ -73,6 +73,10 @@ class Bet(db.Model):
     # overriding the odds-derived to_win_amount above (which stays intact
     # as the "what plain math says" reference figure).
     to_win_override = db.Column(db.Numeric(10, 2), nullable=True)
+    # What the book actually paid on an early cash out, stake included
+    # (unlike to_win_override, which is winnings only). Changes the money,
+    # never the result -- the record always follows the legs.
+    cashout_amount = db.Column(db.Numeric(10, 2), nullable=True)
     profit = db.Column(db.Numeric(10, 2), nullable=True)
     result = db.Column(db.String(10), nullable=False, default="pending")
     notes = db.Column(db.Text, nullable=True)

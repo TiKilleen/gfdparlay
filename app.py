@@ -343,8 +343,7 @@ def register_routes(app):
         combined = combined_decimal_odds(leg["odds"] for leg in legs)
         bet.to_win_amount = money(risk_amount * (combined - 1))
 
-        if bet.result != "pending":
-            bet.result, bet.profit = compute_bet_outcome(bet)
+        bet.result, bet.profit = compute_bet_outcome(bet)
 
         db.session.commit()
         return redirect(url_for("bet_detail", bet_id=bet.id))
@@ -369,11 +368,24 @@ def register_routes(app):
         except InvalidOperation:
             abort(400, "Invalid override amount")
 
-        # A pending bet has no result yet to recompute; a graded one needs
-        # its stored profit refreshed immediately so it reflects the new
-        # override rather than waiting for a re-grade that may never happen.
-        if bet.result != "pending":
-            bet.result, bet.profit = compute_bet_outcome(bet)
+        # Refresh stored profit now rather than waiting for a re-grade that
+        # may never happen.
+        bet.result, bet.profit = compute_bet_outcome(bet)
+        db.session.commit()
+        return redirect(url_for("bet_detail", bet_id=bet.id))
+
+    @app.post("/bets/<int:bet_id>/cashout")
+    def bet_cashout(bet_id):
+        bet = Bet.query.get_or_404(bet_id)
+        try:
+            amount = parse_optional_decimal(request.form.get("cashout_amount"))
+        except InvalidOperation:
+            abort(400, "Invalid cash out amount")
+        if amount is not None and (not amount.is_finite() or amount < 0):
+            abort(400, "Invalid cash out amount")
+
+        bet.cashout_amount = amount
+        bet.result, bet.profit = compute_bet_outcome(bet)
         db.session.commit()
         return redirect(url_for("bet_detail", bet_id=bet.id))
 

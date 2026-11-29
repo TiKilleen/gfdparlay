@@ -166,7 +166,7 @@ def overall_roi_by_sport_and_type(sport=None, bet_type_id=None):
     risk = func.sum(Bet.risk_amount)
     profit = func.sum(Bet.profit)
 
-    query = db.session.query(Bet.sport, risk, profit).filter(Bet.result != "pending")
+    query = db.session.query(Bet.sport, risk, profit).filter(Bet.profit.isnot(None))
     if sport:
         query = query.filter(Bet.sport == sport)
     if bet_type_id:

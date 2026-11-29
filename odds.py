@@ -20,6 +20,17 @@ def money(value):
 
 
 def compute_bet_outcome(bet):
+    """(result, profit) for a Bet. The result always follows the legs; a
+    cash out replaces only the profit, and is known even while legs are
+    still pending.
+    """
+    result, profit = _outcome_from_legs(bet)
+    if bet.cashout_amount is not None:
+        profit = money(Decimal(bet.cashout_amount) - Decimal(bet.risk_amount))
+    return result, profit
+
+
+def _outcome_from_legs(bet):
     """Derive (result, profit) for a Bet from its legs' results and stake.
 
     Mirrors standard sportsbook parlay rules: any losing leg loses the whole

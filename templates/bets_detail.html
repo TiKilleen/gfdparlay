@@ -23,11 +23,14 @@
           {{ bet.to_win_amount|money }} <span style="color: var(--muted)">(auto)</span>
         {% endif %}
       </td></tr>
+    {% if bet.cashout_amount is not none %}
+    <tr><th>Cashed out for</th><td>{{ bet.cashout_amount|money }} <span style="color: var(--muted)">incl. stake</span></td></tr>
+    {% endif %}
     <tr><th>Profit</th>
       <td class="{{ 'win' if bet.profit and bet.profit > 0 else ('loss' if bet.profit and bet.profit < 0 else '') }}">
         {{ bet.profit|money }}
       </td></tr>
-    <tr><th>Result</th><td class="{{ bet.result }}">{{ bet.result }}</td></tr>
+    <tr><th>Result</th><td class="{{ bet.result }}">{{ bet.result }}{% if bet.cashout_amount is not none %} <span class="tag">Cashed out</span>{% endif %}</td></tr>
   </table>
   {% if bet.notes %}<p>{{ bet.notes }}</p>{% endif %}
 </div>
@@ -46,6 +49,23 @@
            value="{{ bet.to_win_override if bet.to_win_override is not none else '' }}"
            placeholder="Leave blank to auto-calculate">
     <button type="submit" class="secondary">Save</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h3 style="margin-top:0">Cashed out early?</h3>
+  <p style="color: var(--muted); margin-top:-6px">
+    Enter the <strong>total the book paid you, stake included</strong> -- the
+    number DraftKings shows on the cash out. Profit becomes that minus your
+    stake. Still grade each leg as it really happened; the win/loss record
+    follows the legs. Leave blank to remove a cash out.
+  </p>
+  <form class="stacked" method="post" action="{{ url_for('bet_cashout', bet_id=bet.id) }}">
+    <label>Cash out amount ($, stake included)</label>
+    <input type="number" step="0.01" min="0" name="cashout_amount"
+           value="{{ bet.cashout_amount if bet.cashout_amount is not none else '' }}"
+           placeholder="Not cashed out">
+    <button type="submit" class="secondary">Save cash out</button>
   </form>
 </div>
 

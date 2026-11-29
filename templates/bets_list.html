@@ -31,7 +31,7 @@
         {{ bet.profit|money }}
       </td>
       <td class="{{ bet.result }}">
-        {{ bet.result }}{% if bet.result == "pending" %} &middot; <span style="color: var(--accent)">grade &rarr;</span>{% endif %}
+        {{ bet.result }}{% if bet.cashout_amount is not none %} <span class="tag">Cashed out</span>{% endif %}{% if bet.result == "pending" %} &middot; <span style="color: var(--accent)">grade &rarr;</span>{% endif %}
       </td>
     </tr>
     {% else %}
